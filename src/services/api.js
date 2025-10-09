@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Create axios instance
 const API = axios.create({
-  baseURL: 'http://localhost:3000/api',
+  baseURL: (typeof window !== 'undefined' && window.__API_BASE_URL__) || import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api',
   timeout: 10000,
 });
 
@@ -24,8 +24,12 @@ API.interceptors.request.use(
 API.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      // Token is invalid or expired
+    const status = error.response?.status;
+    const requestUrl = error.config?.url || '';
+    const isAuthRoute = requestUrl.includes('/auth/login') || requestUrl.includes('/auth/register') || requestUrl.includes('/auth/profile');
+
+    if (status === 401 && !isAuthRoute) {
+      // Token is invalid or expired; avoid interfering with explicit auth flows
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       window.location.href = '/login';

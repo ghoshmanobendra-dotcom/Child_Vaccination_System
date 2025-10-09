@@ -23,9 +23,35 @@ const app = express();
 
 // ====== Security & Logging ======
 app.use(helmet());
+
+// ====== CORS ======
+// Allow multiple frontend origins from env and sensible local defaults
+const defaultAllowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'http://127.0.0.1:5173',
+  'http://127.0.0.1:5174',
+  'https://h4-b.vercel.app',
+];
+
+const envOrigins = [];
+if (process.env.FRONTEND_URL) envOrigins.push(process.env.FRONTEND_URL);
+if (process.env.CORS_ORIGINS) {
+  envOrigins.push(
+    ...process.env.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean)
+  );
+}
+
+const allowedOrigins = new Set([...defaultAllowedOrigins, ...envOrigins]);
+
 app.use(
   cors({
-    origin: 'http://localhost:5173',
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like mobile apps, curl, server-to-server)
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.has(origin)) return callback(null, true);
+      return callback(new Error(`CORS not allowed from origin: ${origin}`));
+    },
     credentials: true,
   })
 );
@@ -107,7 +133,6 @@ app.use((err, req, res, next) => {
   console.error('❌ Error:', err.stack);
   res.status(500).json({ message: 'Server error', error: err.message });
 });
-app.use(cors());
 // ====== Start Server ======
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`🚀 Server started on port ${PORT}`));

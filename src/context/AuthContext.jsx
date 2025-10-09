@@ -68,12 +68,13 @@ export const AuthProvider = ({ children }) => {
       const response = await authAPI.register(userData);
       const { token, user: newUser, message } = response.data;
 
-      setAuthToken(token);
-      localStorage.setItem('user', JSON.stringify(newUser));
-      
-      setUser(newUser);
-      setIsAuthenticated(true);
-      
+      if (token) {
+        setAuthToken(token);
+        localStorage.setItem('user', JSON.stringify(newUser));
+        setUser(newUser);
+        setIsAuthenticated(true);
+      }
+
       toast.success(message || 'Registration successful!');
       return { success: true, user: newUser };
     } catch (error) {

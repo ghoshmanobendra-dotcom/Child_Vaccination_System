@@ -6,8 +6,12 @@ exports.register = async (req, res) => {
     const userData = req.body;
     const { username, email, password, role } = userData;
 
+    // Normalize inputs
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const normalizedUsername = typeof username === 'string' ? username.trim() : '';
+
     // Validate required fields
-    if (!username || !email || !password || !role) {
+    if (!normalizedUsername || !normalizedEmail || !password || !role) {
       return res.status(400).json({ 
         error: 'Username, email, password, and role are required' 
       });
@@ -22,7 +26,7 @@ exports.register = async (req, res) => {
 
     // Check if user already exists
     const existingUser = await User.findOne({ 
-      $or: [{ email }, { username }] 
+      $or: [{ email: normalizedEmail }, { username: normalizedUsername }] 
     });
 
     if (existingUser) {
@@ -52,6 +56,8 @@ exports.register = async (req, res) => {
     // Create new user
     const user = await User.create({
       ...userData,
+      email: normalizedEmail,
+      username: normalizedUsername,
       role
     });
 
@@ -89,16 +95,30 @@ exports.register = async (req, res) => {
 
 exports.login = async (req, res) => {
   try {
-    const { email, username, password } = req.body;
+    let { email, username, password } = req.body;
+
+    // Normalize identifiers
+    email = typeof email === 'string' ? email.trim().toLowerCase() : undefined;
+    username = typeof username === 'string' ? username.trim() : undefined;
 
     if (!password) {
       return res.status(400).json({ error: 'Password is required' });
     }
 
-    // Find user by email or username
-    const user = await User.findOne({ 
-      $or: [{ email }, { username }] 
-    });
+    // Build a safe query using only provided identifiers
+    const identifierConditions = [];
+    if (email) identifierConditions.push({ email });
+    if (username) identifierConditions.push({ username });
+
+    if (identifierConditions.length === 0) {
+      return res.status(400).json({ error: 'Email or username is required' });
+    }
+
+    const user = await User.findOne(
+      identifierConditions.length === 1
+        ? identifierConditions[0]
+        : { $or: identifierConditions }
+    );
 
     if (!user) {
       return res.status(401).json({ error: 'Invalid credentials' });
@@ -167,6 +187,9 @@ exports.getProfile = async (req, res) => {
         username: user.username,
         email: user.email,
         role: user.role,
+        isApproved: user.isApproved,
+        specialization: user.specialization,
+        hospitalAffiliation: user.hospitalAffiliation,
         createdAt: user.createdAt
       }
     });

@@ -95,10 +95,17 @@ exports.login = async (req, res) => {
       return res.status(400).json({ error: 'Password is required' });
     }
 
-    // Find user by email or username
-    const user = await User.findOne({ 
-      $or: [{ email }, { username }] 
-    });
+    // Require at least one identifier
+    if (!email && !username) {
+      return res.status(400).json({ error: 'Email or username is required' });
+    }
+
+    // Build find query only with defined identifiers to avoid undefined matches
+    const orConditions = [];
+    if (email) orConditions.push({ email });
+    if (username) orConditions.push({ username });
+
+    const user = await User.findOne(orConditions.length > 1 ? { $or: orConditions } : orConditions[0]);
 
     if (!user) {
       return res.status(401).json({ error: 'Invalid credentials' });

@@ -5,9 +5,22 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 
+const { MongoMemoryServer } = require('mongodb-memory-server');
+
+let mongoServer;
+
 const connectDB = async () => {
   try {
-    const mongoURI = process.env.MONGO_URI || 'mongodb://localhost:27017/vaccination_portal';
+    let mongoURI = process.env.MONGO_URI;
+
+    // If no MONGO_URI is provided or localhost is not reachable, use in-memory MongoDB
+    if (!mongoURI || mongoURI.includes('localhost') || mongoURI.includes('127.0.0.1')) {
+      console.log('🔄 Starting in-memory MongoDB server...');
+      mongoServer = await MongoMemoryServer.create();
+      mongoURI = mongoServer.getUri();
+      console.log('✅ In-memory MongoDB server started');
+    }
+
     await mongoose.connect(mongoURI);
     console.log('✅ MongoDB connected successfully');
   } catch (error) {
@@ -51,6 +64,10 @@ const createAdmin = async () => {
     console.error('❌ Error creating admin user:', error.message);
   } finally {
     await mongoose.connection.close();
+    if (mongoServer) {
+      await mongoServer.stop();
+      console.log('✅ In-memory MongoDB server stopped');
+    }
     console.log('✅ Database connection closed');
   }
 };

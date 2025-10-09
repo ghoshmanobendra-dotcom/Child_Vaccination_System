@@ -71,6 +71,40 @@ app.use(limiter);
 // ====== MongoDB Connection ======
 connectDB();
 
+// ====== Create Default Admin User ======
+const createDefaultAdmin = async () => {
+  try {
+    const User = require('./models/User');
+    const existingAdmin = await User.findOne({ role: 'admin' });
+    
+    if (!existingAdmin) {
+      const adminData = {
+        username: 'admin',
+        email: 'admin@vaccination-portal.com',
+        password: 'admin123',
+        role: 'admin',
+        isApproved: true,
+        isActive: true,
+        approvedBy: null,
+        approvedAt: new Date()
+      };
+      
+      const admin = new User(adminData);
+      await admin.save();
+      console.log('✅ Default admin user created');
+      console.log('📧 Email: admin@vaccination-portal.com');
+      console.log('🔑 Password: admin123');
+    } else {
+      console.log('✅ Admin user already exists');
+    }
+  } catch (error) {
+    console.error('❌ Error creating default admin:', error.message);
+  }
+};
+
+// Create admin user after database connection
+setTimeout(createDefaultAdmin, 1000);
+
 // ====== Session (optional for OAuth, not needed for JWT) ======
 // app.use(
 //   session({

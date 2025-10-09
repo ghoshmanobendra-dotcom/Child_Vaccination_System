@@ -11,6 +11,7 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -22,9 +23,16 @@ const Login = () => {
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setError("");
 
     if (!email || !password) {
-      return; // Auth context will show error toast
+      setError("Please fill in all fields");
+      return;
+    }
+
+    if (!/\S+@\S+\.\S+/.test(email)) {
+      setError("Please enter a valid email address");
+      return;
     }
 
     const result = await login({ email, password });
@@ -43,8 +51,9 @@ const Login = () => {
           navigate("/children"); // Parent dashboard showing their children
           break;
       }
+    } else {
+      setError(result.error || "Login failed. Please try again.");
     }
-    // Error handling is done in the auth context
   };
 
   return (
@@ -71,6 +80,11 @@ const Login = () => {
             {message && (
               <div className="mb-6 p-4 bg-green-100 border border-green-400 text-green-700 rounded-lg">
                 {message}
+              </div>
+            )}
+            {error && (
+              <div className="mb-6 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
+                {error}
               </div>
             )}
             <form className="space-y-5" onSubmit={handleLogin}>

@@ -1,8 +1,28 @@
 import axios from 'axios';
 
-// Create axios instance
+// Create axios instance with configurable base URL
+// Priority: VITE_API_BASE_URL -> window.__API_BASE_URL__ -> detect dev -> '/api'
+let resolvedBaseURL = '/api';
+try {
+  const envBase = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) || null;
+  const windowBase = (typeof window !== 'undefined' && window.__API_BASE_URL__) || null;
+  if (envBase) {
+    resolvedBaseURL = envBase;
+  } else if (windowBase) {
+    resolvedBaseURL = windowBase;
+  } else if (typeof window !== 'undefined') {
+    const { origin } = window.location || {};
+    const isViteDev = origin?.includes('localhost:5173') || origin?.includes('127.0.0.1:5173') || origin?.includes('localhost:4173');
+    if (isViteDev) {
+      resolvedBaseURL = 'http://localhost:3000/api';
+    }
+  }
+} catch (_) {
+  // keep default
+}
+
 const API = axios.create({
-  baseURL: 'http://localhost:3000/api',
+  baseURL: resolvedBaseURL,
   timeout: 10000,
 });
 

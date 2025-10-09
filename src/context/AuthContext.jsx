@@ -68,11 +68,16 @@ export const AuthProvider = ({ children }) => {
       const response = await authAPI.register(userData);
       const { token, user: newUser, message } = response.data;
 
-      setAuthToken(token);
-      localStorage.setItem('user', JSON.stringify(newUser));
-      
-      setUser(newUser);
-      setIsAuthenticated(true);
+      // Only set auth state if a token is returned (i.e., approved accounts)
+      if (token) {
+        setAuthToken(token);
+        localStorage.setItem('user', JSON.stringify(newUser));
+        setUser(newUser);
+        setIsAuthenticated(true);
+      } else {
+        // Ensure no stale auth remains for pending approval registrations
+        clearAuth();
+      }
       
       toast.success(message || 'Registration successful!');
       return { success: true, user: newUser };

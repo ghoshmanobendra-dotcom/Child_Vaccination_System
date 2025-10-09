@@ -17,6 +17,10 @@ exports.register = async (req, res) => {
       });
     }
 
+    if (typeof password !== 'string' || password.length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters' });
+    }
+
     // Validate role
     if (!['parent', 'doctor', 'admin'].includes(role)) {
       return res.status(400).json({ 
@@ -87,9 +91,17 @@ exports.register = async (req, res) => {
     });
   } catch (err) {
     console.error('Registration error:', err);
-    res.status(400).json({ 
-      error: err.message || 'Registration failed' 
-    });
+    // Friendly error messages
+    if (err && err.code === 11000) {
+      // Duplicate key (email or username)
+      const duplicatedField = Object.keys(err.keyPattern || {})[0] || 'email';
+      return res.status(400).json({ error: `A user with this ${duplicatedField} already exists` });
+    }
+    if (err && err.name === 'ValidationError') {
+      const messages = Object.values(err.errors || {}).map((e) => e.message);
+      return res.status(400).json({ error: messages.join(', ') || 'Validation error' });
+    }
+    res.status(400).json({ error: 'Registration failed' });
   }
 };
 

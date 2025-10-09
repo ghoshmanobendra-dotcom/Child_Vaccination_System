@@ -1,8 +1,22 @@
 import axios from 'axios';
 
 // Create axios instance
+function resolveBaseURL() {
+  const winBase = typeof window !== 'undefined' ? window.__API_BASE_URL__ : undefined;
+  const envBase = import.meta?.env?.VITE_API_BASE_URL;
+  if (winBase) return winBase;
+  if (envBase) return envBase;
+  // If running on localhost:5173/5174, default to backend on 3000; otherwise use relative /api
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1') return 'http://localhost:3000/api';
+    return '/api';
+  }
+  return '/api';
+}
+
 const API = axios.create({
-  baseURL: (typeof window !== 'undefined' && window.__API_BASE_URL__) || import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api',
+  baseURL: resolveBaseURL(),
   timeout: 10000,
 });
 

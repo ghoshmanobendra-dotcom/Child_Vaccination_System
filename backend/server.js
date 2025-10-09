@@ -50,6 +50,16 @@ app.use(
       // Allow requests with no origin (like mobile apps, curl, server-to-server)
       if (!origin) return callback(null, true);
       if (allowedOrigins.has(origin)) return callback(null, true);
+
+      // Dev-friendly allowance: any localhost/127.0.0.1 origin
+      const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+      if (isLocalhost) return callback(null, true);
+
+      // In non-production, be permissive to ease testing
+      if (process.env.NODE_ENV !== 'production') {
+        return callback(null, true);
+      }
+
       return callback(new Error(`CORS not allowed from origin: ${origin}`));
     },
     credentials: true,

@@ -57,7 +57,7 @@ const UnifiedSignup = () => {
     setError("");
 
     // Basic validation
-    if (!formData.email.trim() || !formData.password.trim() || !formData.confirmPassword.trim()) {
+    if (!formData.username.trim() || !formData.email.trim() || !formData.password.trim() || !formData.confirmPassword.trim()) {
       setError("All fields are required");
       return;
     }
@@ -91,8 +91,9 @@ const UnifiedSignup = () => {
         setError("Specialization is required for doctors");
         return;
       }
-      if (!formData.yearsOfExperience || formData.yearsOfExperience < 0) {
-        setError("Years of experience is required for doctors");
+      const years = parseInt(formData.yearsOfExperience);
+      if (formData.yearsOfExperience === "" || isNaN(years) || years < 0) {
+        setError("Years of experience must be a valid number (0 or greater)");
         return;
       }
     } else if (userType === "parent") {
@@ -221,7 +222,7 @@ const UnifiedSignup = () => {
             <form onSubmit={handleSubmit}>
               {/* Common Username Field */}
               <div className="space-y-2 mb-5">
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                   Username
                 </label>
                 <div className="relative">
@@ -234,7 +235,7 @@ const UnifiedSignup = () => {
                     value={formData.username}
                     onChange={handleChange}
                     placeholder="Your username"
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
+                    className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-gray-100 dark:bg-gray-800"
                     required
                   />
                 </div>
@@ -246,7 +247,7 @@ const UnifiedSignup = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Medical License */}
                     <div className="space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                         Medical License
                       </label>
                       <div className="relative">
@@ -259,7 +260,7 @@ const UnifiedSignup = () => {
                           value={formData.medicalLicense}
                           onChange={handleChange}
                           placeholder="Medical License Number"
-                          className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-black focus:border-transparent"
+                          className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-gray-100 dark:bg-gray-800"
                           required
                         />
                       </div>
@@ -267,7 +268,7 @@ const UnifiedSignup = () => {
 
                     {/* Hospital Affiliation */}
                     <div className="space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                         Hospital Affiliation
                       </label>
                       <div className="relative">
@@ -280,7 +281,7 @@ const UnifiedSignup = () => {
                           value={formData.hospitalAffiliation}
                           onChange={handleChange}
                           placeholder="Hospital Name"
-                          className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
+                          className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-gray-100 dark:bg-gray-800"
                           required
                         />
                       </div>
@@ -290,7 +291,7 @@ const UnifiedSignup = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Specialization */}
                     <div className="space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                         Specialization
                       </label>
                       <div className="relative">
@@ -301,7 +302,7 @@ const UnifiedSignup = () => {
                           name="specialization"
                           value={formData.specialization}
                           onChange={handleChange}
-                          className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
+                          className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-gray-100 dark:bg-gray-800"
                           required
                         >
                           <option value="">Select Specialization</option>
@@ -317,7 +318,7 @@ const UnifiedSignup = () => {
 
                     {/* Years of Experience */}
                     <div className="space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                         Years of Experience
                       </label>
                       <div className="relative">
@@ -332,7 +333,7 @@ const UnifiedSignup = () => {
                           placeholder="Years of Experience"
                           min="0"
                           max="50"
-                          className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
+                          className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-gray-100 dark:bg-gray-800"
                           required
                         />
                       </div>
@@ -346,7 +347,7 @@ const UnifiedSignup = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Phone */}
                     <div className="space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                         Phone Number
                       </label>
                       <div className="relative">
@@ -359,7 +360,7 @@ const UnifiedSignup = () => {
                           value={formData.phone}
                           onChange={handleChange}
                           placeholder="Phone Number"
-                          className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
+                          className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-gray-100 dark:bg-gray-800"
                           required
                         />
                       </div>
@@ -367,7 +368,7 @@ const UnifiedSignup = () => {
 
                     {/* City */}
                     <div className="space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                         City
                       </label>
                       <div className="relative">
@@ -383,7 +384,7 @@ const UnifiedSignup = () => {
                             address: { ...prev.address, city: e.target.value }
                           }))}
                           placeholder="Your City"
-                          className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
+                          className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-gray-100 dark:bg-gray-800"
                         />
                       </div>
                     </div>
@@ -394,7 +395,7 @@ const UnifiedSignup = () => {
               {/* Common Fields */}
               {/* Email Field */}
               <div className="space-y-2 mb-5">
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                   Email
                 </label>
                 <div className="relative">
@@ -407,7 +408,7 @@ const UnifiedSignup = () => {
                     value={formData.email}
                     onChange={handleChange}
                     placeholder="your@email.com"
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
+                    className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-gray-100 dark:bg-gray-800"
                     required
                   />
                 </div>
@@ -417,7 +418,7 @@ const UnifiedSignup = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
                 {/* Password */}
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                     Password
                   </label>
                   <div className="relative">
@@ -430,7 +431,7 @@ const UnifiedSignup = () => {
                       value={formData.password}
                       onChange={handleChange}
                       placeholder="••••••••"
-                      className="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
+                      className="w-full pl-10 pr-10 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-gray-100 dark:bg-gray-800"
                       required
                       minLength="8"
                     />
@@ -451,7 +452,7 @@ const UnifiedSignup = () => {
 
                 {/* Confirm Password */}
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                     Confirm Password
                   </label>
                   <div className="relative">
@@ -464,7 +465,7 @@ const UnifiedSignup = () => {
                       value={formData.confirmPassword}
                       onChange={handleChange}
                       placeholder="••••••••"
-                      className="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
+                      className="w-full pl-10 pr-10 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-gray-100 dark:bg-gray-800"
                       required
                       minLength="8"
                     />
@@ -496,7 +497,7 @@ const UnifiedSignup = () => {
                 />
                 <label
                   htmlFor="terms"
-                  className="ml-2 block text-sm text-gray-700"
+                  className="ml-2 block text-sm text-gray-700 dark:text-gray-300"
                 >
                   I agree to the{" "}
                   <Link
@@ -529,7 +530,7 @@ const UnifiedSignup = () => {
 
             {/* Login Link */}
             <div className="mt-6 text-center text-sm">
-              <p className="text-gray-600">
+              <p className="text-gray-600 dark:text-gray-400">
                 Already registered?{" "}
                 <Link
                   to="/login"

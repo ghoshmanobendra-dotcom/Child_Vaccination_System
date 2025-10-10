@@ -45,16 +45,22 @@ export const AuthProvider = ({ children }) => {
       const response = await authAPI.login(credentials);
       const { token, user: userData, message } = response.data;
 
-      setAuthToken(token);
-      localStorage.setItem('user', JSON.stringify(userData));
-      
-      setUser(userData);
-      setIsAuthenticated(true);
-      
-      toast.success(message || 'Login successful!');
-      return { success: true, user: userData };
+      if (token) {
+        setAuthToken(token);
+        localStorage.setItem('user', JSON.stringify(userData));
+        
+        setUser(userData);
+        setIsAuthenticated(true);
+        
+        toast.success(message || 'Login successful!');
+        return { success: true, user: userData };
+      } else {
+        toast.warning(message || 'Login successful but no token received');
+        return { success: false, error: 'No authentication token received' };
+      }
     } catch (error) {
       const errorMessage = error.response?.data?.error || 'Login failed';
+      console.error('Login error:', error);
       toast.error(errorMessage);
       return { success: false, error: errorMessage };
     } finally {
@@ -66,7 +72,7 @@ export const AuthProvider = ({ children }) => {
     try {
       setLoading(true);
       const response = await authAPI.register(userData);
-      const { token, user: newUser, message } = response.data;
+      const { token, user: newUser, message, requiresApproval } = response.data;
 
       if (token) {
         setAuthToken(token);
@@ -75,10 +81,16 @@ export const AuthProvider = ({ children }) => {
         setIsAuthenticated(true);
       }
 
-      toast.success(message || 'Registration successful!');
-      return { success: true, user: newUser };
+      if (requiresApproval) {
+        toast.info(message || 'Registration successful! Your account is pending approval.');
+      } else {
+        toast.success(message || 'Registration successful!');
+      }
+      
+      return { success: true, user: newUser, requiresApproval };
     } catch (error) {
       const errorMessage = error.response?.data?.error || 'Registration failed';
+      console.error('Registration error:', error);
       toast.error(errorMessage);
       return { success: false, error: errorMessage };
     } finally {

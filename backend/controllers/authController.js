@@ -30,8 +30,9 @@ exports.register = async (req, res) => {
     });
 
     if (existingUser) {
+      const field = existingUser.email === normalizedEmail ? 'email' : 'username';
       return res.status(400).json({ 
-        error: 'User already exists with this email or username' 
+        error: `User already exists with this ${field}` 
       });
     }
 
@@ -114,11 +115,9 @@ exports.login = async (req, res) => {
       return res.status(400).json({ error: 'Email or username is required' });
     }
 
-    const user = await User.findOne(
-      identifierConditions.length === 1
-        ? identifierConditions[0]
-        : { $or: identifierConditions }
-    );
+    // Use the first provided identifier for the query
+    const query = identifierConditions[0];
+    const user = await User.findOne(query);
 
     if (!user) {
       return res.status(401).json({ error: 'Invalid credentials' });

@@ -8,10 +8,12 @@ const Login = () => {
   const { theme } = useTheme();
   const { login, loading } = useAuth();
   const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [loginMethod, setLoginMethod] = useState("email"); // "email" or "username"
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -25,17 +27,28 @@ const Login = () => {
     e.preventDefault();
     setError("");
 
-    if (!email || !password) {
-      setError("Please fill in all fields");
-      return;
+    if (loginMethod === "email") {
+      if (!email || !password) {
+        setError("Please fill in all fields");
+        return;
+      }
+
+      if (!/\S+@\S+\.\S+/.test(email)) {
+        setError("Please enter a valid email address");
+        return;
+      }
+    } else {
+      if (!username || !password) {
+        setError("Please fill in all fields");
+        return;
+      }
     }
 
-    if (!/\S+@\S+\.\S+/.test(email)) {
-      setError("Please enter a valid email address");
-      return;
-    }
+    const credentials = loginMethod === "email" 
+      ? { email, password }
+      : { username, password };
 
-    const result = await login({ email, password });
+    const result = await login(credentials);
     
     if (result.success && result.user) {
       // Redirect based on user role
@@ -88,20 +101,48 @@ const Login = () => {
               </div>
             )}
             <form className="space-y-5" onSubmit={handleLogin}>
-              {/* Email Field */}
+              {/* Login Method Toggle */}
+              <div className="flex justify-center mb-4">
+                <div className="inline-flex rounded-md shadow-sm" role="group">
+                  <button
+                    type="button"
+                    onClick={() => setLoginMethod("email")}
+                    className={`px-4 py-2 text-sm font-medium rounded-l-lg ${
+                      loginMethod === "email"
+                        ? "bg-blue-600 text-white"
+                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    }`}
+                  >
+                    Email
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLoginMethod("username")}
+                    className={`px-4 py-2 text-sm font-medium rounded-r-lg ${
+                      loginMethod === "username"
+                        ? "bg-blue-600 text-white"
+                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    }`}
+                  >
+                    Username
+                  </button>
+                </div>
+              </div>
+
+              {/* Email/Username Field */}
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">
-                  Email Address
+                  {loginMethod === "email" ? "Email Address" : "Username"}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <FaUser className="text-gray-400" />
                   </div>
                   <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="your@email.com"
+                    type={loginMethod === "email" ? "email" : "text"}
+                    value={loginMethod === "email" ? email : username}
+                    onChange={(e) => loginMethod === "email" ? setEmail(e.target.value) : setUsername(e.target.value)}
+                    placeholder={loginMethod === "email" ? "your@email.com" : "your_username"}
                     className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     required
                   />

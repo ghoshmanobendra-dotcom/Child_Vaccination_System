@@ -25,36 +25,10 @@ const app = express();
 app.use(helmet());
 
 // ====== CORS ======
-// Allow multiple frontend origins from env and sensible local defaults
-const defaultAllowedOrigins = [
-  'http://localhost:5173',
-  'http://localhost:5174',
-  'http://127.0.0.1:5173',
-  'http://127.0.0.1:5174',
-  'https://h4-b.vercel.app',
-];
-
-const envOrigins = [];
-if (process.env.FRONTEND_URL) envOrigins.push(process.env.FRONTEND_URL);
-if (process.env.CORS_ORIGINS) {
-  envOrigins.push(
-    ...process.env.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean)
-  );
-}
-
-const allowedOrigins = new Set([...defaultAllowedOrigins, ...envOrigins]);
-
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps, curl, server-to-server)
-      if (!origin) return callback(null, true);
-      if (allowedOrigins.has(origin)) return callback(null, true);
-      return callback(new Error(`CORS not allowed from origin: ${origin}`));
-    },
-    credentials: true,
-  })
-);
+app.use(cors({
+  origin: true,
+  credentials: true
+}));
 app.use(morgan('dev'));
 
 // ====== Body Parser ======
@@ -69,41 +43,55 @@ const limiter = rateLimit({
 app.use(limiter);
 
 // ====== MongoDB Connection ======
-connectDB();
-
-// ====== Create Default Admin User ======
-const createDefaultAdmin = async () => {
+const startServer = async () => {
   try {
-    const User = require('./models/User');
-    const existingAdmin = await User.findOne({ role: 'admin' });
+    await connectDB();
     
-    if (!existingAdmin) {
-      const adminData = {
-        username: 'admin',
-        email: 'admin@vaccination-portal.com',
-        password: 'admin123',
-        role: 'admin',
-        isApproved: true,
-        isActive: true,
-        approvedBy: null,
-        approvedAt: new Date()
-      };
-      
-      const admin = new User(adminData);
-      await admin.save();
-      console.log('✅ Default admin user created');
-      console.log('📧 Email: admin@vaccination-portal.com');
-      console.log('🔑 Password: admin123');
-    } else {
-      console.log('✅ Admin user already exists');
-    }
+    // ====== Create Default Admin User ======
+    const createDefaultAdmin = async () => {
+      try {
+        const User = require('./models/User');
+        const existingAdmin = await User.findOne({ role: 'admin' });
+        
+        if (!existingAdmin) {
+          const adminData = {
+            username: 'admin',
+            email: 'admin@vaccination-portal.com',
+            password: 'admin123',
+            role: 'admin',
+            isApproved: true,
+            isActive: true,
+            approvedBy: null,
+            approvedAt: new Date()
+          };
+          
+          const admin = new User(adminData);
+          await admin.save();
+          console.log('✅ Default admin user created');
+          console.log('📧 Email: admin@vaccination-portal.com');
+          console.log('🔑 Password: admin123');
+        } else {
+          console.log('✅ Admin user already exists');
+        }
+      } catch (error) {
+        console.error('❌ Error creating default admin:', error.message);
+      }
+    };
+
+    // Create admin user after database connection
+    await createDefaultAdmin();
+    
+    // ====== Start Server ======
+    const PORT = process.env.PORT || 3000;
+    app.listen(PORT, '0.0.0.0', () => console.log(`🚀 Server started on port ${PORT}`));
   } catch (error) {
-    console.error('❌ Error creating default admin:', error.message);
+    console.error('❌ Failed to start server:', error.message);
+    process.exit(1);
   }
 };
 
-// Create admin user after database connection
-setTimeout(createDefaultAdmin, 1000);
+// Start the server
+startServer();
 
 // ====== Session (optional for OAuth, not needed for JWT) ======
 // app.use(
@@ -143,6 +131,11 @@ app.get('/api/auth/me', (req, res) => {
   res.json(req.user);
 });
 
+// Health check
+app.get('/', (req, res) => {
+  res.send('Vaccine Portal API is running...');
+});
+
 // Protected routes
 app.get('/user/dashboard', protect, (req, res) => {
   res.send(`Hello ${req.user.role} user!`);
@@ -150,11 +143,6 @@ app.get('/user/dashboard', protect, (req, res) => {
 
 app.get('/admin/dashboard', protect, authorize('admin'), (req, res) => {
   res.send('Admin dashboard');
-});
-
-// Health check
-app.get('/', (req, res) => {
-  res.send('Vaccine Portal API is running...');
 });
 
 // 404 handler
@@ -167,6 +155,3 @@ app.use((err, req, res, next) => {
   console.error('❌ Error:', err.stack);
   res.status(500).json({ message: 'Server error', error: err.message });
 });
-// ====== Start Server ======
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`🚀 Server started on port ${PORT}`));

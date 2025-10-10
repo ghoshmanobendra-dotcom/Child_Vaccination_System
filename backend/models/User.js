@@ -14,9 +14,7 @@ const userSchema = new mongoose.Schema({
   // Doctor-specific fields
   isApproved: { 
     type: Boolean, 
-    default: function() {
-      return this.role !== 'doctor'; // Auto-approve parents and admins
-    }
+    default: true // Will be set to false for doctors in pre-save hook
   },
   medicalLicense: { 
     type: String, 
@@ -65,6 +63,13 @@ const userSchema = new mongoose.Schema({
 userSchema.pre('save', async function () {
   if (!this.isModified('password') || !this.password) return;
   this.password = await bcrypt.hash(this.password, 10);
+});
+
+// Set isApproved based on role before saving
+userSchema.pre('save', function () {
+  if (this.isNew) {
+    this.isApproved = this.role !== 'doctor'; // Auto-approve parents and admins, require approval for doctors
+  }
 });
 
 // Compare password for local login

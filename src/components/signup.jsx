@@ -146,7 +146,15 @@ const UnifiedSignup = () => {
         }
       } else {
         // Parent
-        navigate("/children");
+        if (result.requiresApproval) {
+          navigate("/login", { 
+            state: { 
+              message: "Registration successful! Your account is pending approval." 
+            }
+          });
+        } else {
+          navigate("/children");
+        }
       }
     } else {
       setError(result.error);

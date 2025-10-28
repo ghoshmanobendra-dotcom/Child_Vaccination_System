@@ -1,9 +1,44 @@
 import axios from 'axios';
 
+// Resolve API base URL for dev and production environments
+const resolveApiBaseUrl = () => {
+  // 1) Runtime-injected (highest precedence)
+  if (typeof window !== 'undefined' && window.__API_BASE_URL__) {
+    return window.__API_BASE_URL__;
+  }
+
+  // 2) Vite environment variable
+  if (typeof import !== 'undefined' && import.meta && import.meta.env && import.meta.env.VITE_API_BASE_URL) {
+    return import.meta.env.VITE_API_BASE_URL;
+  }
+
+  // 3) Derive from browser location
+  if (typeof window !== 'undefined' && typeof window.location !== 'undefined') {
+    try {
+      const { origin, hostname } = new URL(window.location.href);
+      const isLocalhost = hostname === 'localhost' || hostname === '127.0.0.1';
+
+      // Local dev: assume backend on port 3000
+      if (isLocalhost) {
+        return 'http://localhost:3000/api';
+      }
+
+      // Production: use same-origin relative path
+      return `${origin}/api`;
+    } catch (_) {
+      // Fallback to relative path if URL parsing fails
+      return '/api';
+    }
+  }
+
+  // 4) SSR/unknown env fallback
+  return 'http://localhost:3000/api';
+};
+
 // Create axios instance
 const API = axios.create({
-  baseURL: (typeof window !== 'undefined' && window.__API_BASE_URL__) || import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api',
-  timeout: 10000,
+  baseURL: resolveApiBaseUrl(),
+  timeout: 15000,
 });
 
 // Request interceptor to add auth token
